@@ -12,45 +12,51 @@
 #                If not specified, the first photo will be used
 
 albums:
-  - title: "Paris in Winter"
-    slug: "paris"
+  - title: "Paris in Winter 2026"
+    slug: "paris-2026"
     position: 1
+    images_path: "photos/albums/2026-12-19-paris-2"
+    cover_image: "014.jpg"
+    date: "2026-12-19"
+  - title: "Paris in Winter 2025"
+    slug: "paris"
+    position: 2
     images_path: "photos/albums/2025-12-12-paris"
-    cover_image: "R0002027.jpg"
+    cover_image: "017.jpg"
     date: "2025-12-12"
   - title: "Prato Valentino 2021"
     slug: "prato-valentino-summer-2021"
-    position: 2
+    position: 3
     images_path: "photos/albums/2021-08-08-prato-valentino"
     cover_image: "005.jpg"
     date: "2021-08-08"
   - title: "Prato Valentino 2020"
     slug: "prato-valentino-summer-2020"
-    position: 3
+    position: 4
     images_path: "photos/albums/2020-06-03-prato-valentino"
     cover_image: "011.jpg"
     date: "2020-06-03"
   - title: "Liverpool 2020"
     slug: "liverpool-2020"
-    position: 4
+    position: 5
     images_path: "photos/albums/2020-01-22-liverpool"
     date: "2020-01-22"
     cover_image: "010.jpg"
   - title: "Scotland 2018"
     slug: "scotland-summer-2018"
-    position: 5
+    position: 6
     images_path: "photos/albums/2018-08-22-scotland"
     cover_image: "001.jpg"
     date: "2018-08-22"
   - title: "A day at the sea"
     slug: "a-day-at-the-sea"
-    position: 6
+    position: 7
     images_path: "photos/albums/2018-06-25-a-day-at-the-sea"
     cover: "013.jpg"
     date: "2018-06-25"
   - title: "Various"
     slug: "various"
-    position: 7
+    position: 8
     images_path: "photos/albums/2021-06-07-various"
     cover_image: "001.jpg"
     date: "2021-06-07"

@@ -146,6 +146,20 @@
     .lg-backdrop {
       background-color: rgba(0, 0, 0, 0.95);
     }
+
+    .lg-outer .lg-content {
+      transition: top 0.35s ease-out, bottom 0.35s ease-out;
+    }
+
+    .lg-outer .lg-toolbar {
+      transition: transform 0.35s ease-out, opacity 0.35s ease-out;
+    }
+
+    .lg-outer.lg-fullscreen-clean .lg-toolbar {
+      transform: translate3d(0, -100%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -214,14 +228,17 @@
 
   <script>
   document.addEventListener('DOMContentLoaded', function() {
+    var lgInstance = null;
+    var galleryEl = document.getElementById('lightgallery');
+
     $('#lightgallery').justifiedGallery({
       rowHeight: 250,
       maxRowHeight: 400,
       lastRow: 'nojustify',
       margins: 8,
       captions: false
-    }).on('jg.complete', function() {
-      lightGallery(document.getElementById('lightgallery'), {
+    }).one('jg.complete', function() {
+      lgInstance = lightGallery(galleryEl, {
         selector: 'a',
         plugins: [lgZoom, lgThumbnail],
         speed: 500,
@@ -233,6 +250,31 @@
         subHtmlSelectorRelative: false,
         getCaptionFromTitleOrAlt: false
       });
+
+      galleryEl.addEventListener('lgAfterClose', function() {
+        lgInstance.outer.removeClass('lg-fullscreen-clean');
+      });
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (!lgInstance || !lgInstance.lgOpened) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key !== 'f' && e.key !== 'F') return;
+      var tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+
+      e.preventDefault();
+      var isFullscreen = lgInstance.outer.hasClass('lg-fullscreen-clean');
+      if (!isFullscreen) {
+        lgInstance.outer.removeClass('lg-components-open');
+        lgInstance.outer.addClass('lg-fullscreen-clean');
+        lgInstance.setMediaContainerPosition(0, 0);
+      } else {
+        var pos = lgInstance.getMediaContainerPosition();
+        lgInstance.outer.addClass('lg-components-open');
+        lgInstance.outer.removeClass('lg-fullscreen-clean');
+        lgInstance.setMediaContainerPosition(pos.top, pos.bottom);
+      }
     });
   });
   </script>
