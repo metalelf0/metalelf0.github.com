@@ -160,6 +160,14 @@
       opacity: 0;
       pointer-events: none;
     }
+
+    .lg-outer.lg-fullscreen-clean.lg-components-open:not(.lg-zoomed) .lg-components,
+    .lg-outer.lg-fullscreen-clean .lg-components {
+      -webkit-transform: translate3d(0, 100%, 0);
+      transform: translate3d(0, 100%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -230,6 +238,22 @@
   document.addEventListener('DOMContentLoaded', function() {
     var lgInstance = null;
     var galleryEl = document.getElementById('lightgallery');
+    var tapTimer = null;
+
+    function toggleFullscreen() {
+      if (!lgInstance || !lgInstance.lgOpened) return;
+      var isFullscreen = lgInstance.outer.hasClass('lg-fullscreen-clean');
+      if (!isFullscreen) {
+        lgInstance.outer.removeClass('lg-components-open');
+        lgInstance.outer.addClass('lg-fullscreen-clean');
+        lgInstance.setMediaContainerPosition(0, 0);
+      } else {
+        var pos = lgInstance.getMediaContainerPosition();
+        lgInstance.outer.addClass('lg-components-open');
+        lgInstance.outer.removeClass('lg-fullscreen-clean');
+        lgInstance.setMediaContainerPosition(pos.top, pos.bottom);
+      }
+    }
 
     $('#lightgallery').justifiedGallery({
       rowHeight: 250,
@@ -252,8 +276,64 @@
       });
 
       galleryEl.addEventListener('lgAfterClose', function() {
+        if (tapTimer) {
+          clearTimeout(tapTimer);
+          tapTimer = null;
+        }
         lgInstance.outer.removeClass('lg-fullscreen-clean');
       });
+
+      var outerEl = lgInstance.outer.get();
+      var touchStartX = 0;
+      var touchStartY = 0;
+      var touchStartTime = 0;
+      var touchMoved = false;
+      var touchOnImage = false;
+
+      outerEl.addEventListener('touchstart', function(e) {
+        if (!lgInstance.lgOpened) return;
+        if (e.touches.length > 1) {
+          touchMoved = true;
+          if (tapTimer) {
+            clearTimeout(tapTimer);
+            tapTimer = null;
+          }
+          return;
+        }
+        if (tapTimer) {
+          clearTimeout(tapTimer);
+          tapTimer = null;
+          touchMoved = true;
+          return;
+        }
+        touchMoved = false;
+        touchOnImage = e.target && e.target.classList && e.target.classList.contains('lg-image');
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+      }, { passive: true });
+
+      outerEl.addEventListener('touchmove', function(e) {
+        if (touchMoved || !e.touches.length) return;
+        var dx = Math.abs(e.touches[0].clientX - touchStartX);
+        var dy = Math.abs(e.touches[0].clientY - touchStartY);
+        if (dx > 10 || dy > 10) {
+          touchMoved = true;
+        }
+      }, { passive: true });
+
+      outerEl.addEventListener('touchend', function(e) {
+        if (!lgInstance.lgOpened || touchMoved || !touchOnImage) return;
+        if (e.touches.length > 0 || !e.changedTouches.length) return;
+        var dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
+        var dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+        if (dx > 10 || dy > 10 || (Date.now() - touchStartTime) > 300) return;
+
+        tapTimer = setTimeout(function() {
+          tapTimer = null;
+          toggleFullscreen();
+        }, 300);
+      }, { passive: true });
     });
 
     document.addEventListener('keydown', function(e) {
@@ -264,17 +344,7 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
 
       e.preventDefault();
-      var isFullscreen = lgInstance.outer.hasClass('lg-fullscreen-clean');
-      if (!isFullscreen) {
-        lgInstance.outer.removeClass('lg-components-open');
-        lgInstance.outer.addClass('lg-fullscreen-clean');
-        lgInstance.setMediaContainerPosition(0, 0);
-      } else {
-        var pos = lgInstance.getMediaContainerPosition();
-        lgInstance.outer.addClass('lg-components-open');
-        lgInstance.outer.removeClass('lg-fullscreen-clean');
-        lgInstance.setMediaContainerPosition(pos.top, pos.bottom);
-      }
+      toggleFullscreen();
     });
   });
   </script>
